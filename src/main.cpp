@@ -18,6 +18,7 @@
 #include <fstream>
 #include <cmath>
 #include <unistd.h>
+#include <ctime> // For srand
 
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
@@ -30,15 +31,14 @@ void playSound(const char* type) {
     if (strcmp(type, "move") == 0) {
         // High pitch short beep for move
         ma_engine_play_sound(&audio_engine, "assets/sounds/move.wav", NULL); 
-        // Fallback or procedural generation is complex with high-level API, 
-        // but we can assume user might add files later. 
-        // For now, let's just Try to play a file. 
-        // If file doesn't exist, miniaudio simply does nothing (no crash).
     } else if (strcmp(type, "win") == 0) {
         ma_engine_play_sound(&audio_engine, "assets/sounds/win.wav", NULL);
     }
 }
 
+// Forward Declarations
+// FIX: Changed signature to accept std::vector<int> to match board.pits
+void prepareAnimation(int pitIndex, int currentPlayer, const std::vector<int>& currentBoard);
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
@@ -69,8 +69,6 @@ glm::vec3 lightPos = glm::vec3(0.0f, 10.0f, 5.0f);
 glm::vec3 tableColor = glm::vec3(0.2f, 0.2f, 0.2f);
 
 // Model Alignment & Stage
-// Calculated from OBJ Bounding Box (Width ~300)
-// Scale 0.05 -> Width ~15 units
 glm::vec3 boardScale = glm::vec3(0.05f, 0.05f, 0.05f); 
 glm::vec3 boardTranslation = glm::vec3(-0.65f, -0.5f, -0.05f);
 float boardRotationX = -90.0f;
@@ -80,7 +78,7 @@ float seedRowOffset = 2.0f;
 float seedXOffset = 0.0f;      
 
 bool mouseWasDown = false;
-bool showPitBases = false; // Added debug toggle
+bool showPitBases = false; 
 
 // Manual Per-Pit Offsets (Final Calibration)
 glm::vec3 pitOffsets[14] = {
@@ -99,7 +97,6 @@ glm::vec3 pitOffsets[14] = {
     glm::vec3(0.1f, 0.0f, 0.5f),   // Pit 12
     glm::vec3(0.65f, 0.0f, 0.2f)   // Pit 13 (Store Left)
 };
-int selectedPitToEdit = 6;
 
 // Stage Geometry
 unsigned int planeVAO, planeVBO;
@@ -165,6 +162,7 @@ glm::vec3 getPitPosition(int i, float sX, float sGap, float sHeight, float sRow)
     pos += pitOffsets[i];
     return pos;
 }
+
 
 // Sphere Generation
 unsigned int sphereVAO = 0;
@@ -252,8 +250,81 @@ void renderSphere() {
     glDrawElements(GL_TRIANGLE_STRIP, indexCount, GL_UNSIGNED_INT, 0);
 }
 
+struct MovingSeed {
+    int targetPitIndex;     // Where it is going (to increment visual counter on arrival)
+    glm::vec3 startPos;
+    glm::vec3 endPos;
+    float progress;         // 0.0 to 1.0
+    float speed;            // Speed of this specific seed
+    float delay;            // Time to wait before starting
+    bool active;
+    bool landed;            // Has it hit the destination?
+};
+std::vector<MovingSeed> activeAnimations;
+bool isAnimating = false;
+int visualPits[14]; // The array we actually draw static seeds from
+int pendingMoveSource = -1; // We store which pit was clicked to execute logic later
+
+// Animation Settings
+const float ANIM_SPEED = 4.0f;
+const float ARC_HEIGHT = 2.5f; // How high the seeds jump
+const float STAGGER_DELAY = 0.1f; 
+
+// Helper to simulate the path logic for animation
+// FIX: Using const std::vector<int>& to accept the board state
+void prepareAnimation(int pitIndex, int currentPlayer, const std::vector<int>& currentBoard) {
+    activeAnimations.clear();
+    
+    int seeds = currentBoard[pitIndex];
+    visualPits[pitIndex] = 0; // Immediately pick up visually
+    
+    // Position of the hand (start of arc) - slightly above the source pit
+    glm::vec3 startPos = getPitPosition(pitIndex, seedXOffset, seedGap, seedHeightOffset, seedRowOffset);
+    startPos.y += 0.5f; 
+
+    int currentPit = pitIndex;
+    int seedsLeft = seeds;
+    int animIndex = 0;
+
+    // Simulate the sowing loop purely for coordinates
+    while (seedsLeft > 0) {
+        currentPit = (currentPit + 1) % 14;
+
+        // Skip opponent's store
+        if (currentPlayer == 1 && currentPit == 13) continue;
+        if (currentPlayer == 2 && currentPit == 6) continue;
+
+        // Calculate Target Position
+        // We add a little random jitter to endPos so they don't land in perfect center
+        glm::vec3 endPos = getPitPosition(currentPit, seedXOffset, seedGap, seedHeightOffset, seedRowOffset);
+        float jitterX = ((rand() % 100) / 100.0f - 0.5f) * 0.4f;
+        float jitterZ = ((rand() % 100) / 100.0f - 0.5f) * 0.4f;
+        endPos.x += jitterX;
+        endPos.z += jitterZ;
+
+        MovingSeed ms;
+        ms.startPos = startPos;
+        ms.endPos = endPos;
+        ms.targetPitIndex = currentPit;
+        ms.progress = 0.0f;
+        ms.speed = ANIM_SPEED;
+        ms.delay = animIndex * STAGGER_DELAY; // One after another
+        ms.active = true;
+        ms.landed = false;
+
+        activeAnimations.push_back(ms);
+        seedsLeft--;
+        animIndex++;
+    }
+    
+    isAnimating = true;
+    pendingMoveSource = pitIndex;
+}
+
+
 int main() {
     std::cout << "Starting Mancala 3D..." << std::endl;
+    std::srand(std::time(0)); // Seed random for jitter
 
     char cwd[1024];
     if (getcwd(cwd, sizeof(cwd)) != NULL) std::cout << "Current working directory: " << cwd << std::endl;
@@ -294,8 +365,10 @@ int main() {
 
     Shader ourShader("assets/shaders/default.vert", "assets/shaders/default.frag");
     MancalaBoard board;       // Visual Board (What we draw)
-    // Removed LogicBoard and Animation state
     
+    // Sync Visual State
+    for(int i=0; i<14; i++) visualPits[i] = board.pits[i];
+
     std::string modelPath = "assets/models/tinker.obj";
     std::ifstream f(modelPath.c_str());
     if (f.good()) std::cout << "SUCCESS: Model file found." << std::endl;
@@ -355,7 +428,6 @@ int main() {
 
             // --- Window 2: Settings ---
             ImGui::Begin("Settings & Controls");
-            // Removed redundant 'Current Player' text
             ImGui::ColorEdit3("Board Color", (float*)&boardColor);
             ImGui::ColorEdit3("Seed Color", (float*)&seedColor);
             ImGui::SliderFloat3("Light Position", (float*)&lightPos, -10.0f, 10.0f);
@@ -365,6 +437,9 @@ int main() {
             
             if (ImGui::Button("Reset Game")) {
                 board.reset();
+                for(int i=0; i<14; i++) visualPits[i] = board.pits[i]; // Sync
+                isAnimating = false;
+                activeAnimations.clear();
             }
             ImGui::Separator();
             ImGui::Text("Controls:");
@@ -394,33 +469,20 @@ int main() {
 
                 for (int i = 0; i < 14; ++i) {
                     glm::vec3 pitPos = getPitPosition(i, seedXOffset, seedGap, seedHeightOffset, seedRowOffset);
-                    
-                    if (i == 6 || i == 13) continue; // Skip stores for clicking
+                    if (i == 6 || i == 13) continue; 
                     
                     float t;
                     if (raySphereIntersect(camera.Position, ray_wor, pitPos, 0.8f, t)) {
-                        std::cout << "Clicked Pit " << i << std::endl;
                         
-                        // Execute move immediately
-                        if (board.makeMove(i)) {
-                            std::cout << "Valid Move!" << std::endl;
-                            playSound("move"); // Play move sound
-                        } else {
-                             // Check if it was at least a valid interaction that resulted in move (even if no extra turn)
-                             // Simple logic: Play sound on any click for feedback for now, or check board state.
-                             // Actually, makeMove returns false if invalid OR no extra turn. 
-                             // We can't distinguish easily without checking isValid first.
-                             // But let's just play sound if it was a valid move conceptually.
-                             if (board.pits[i] == 0 && !board.isStore(i)) {
-                                 // Was empty before? No. 
-                                 // It's hard to know if it SUCCEEDED without helper.
-                                 // But usually if we click a non-empty pit, it moves.
-                                 playSound("move");
-                             }
+                        // Logic Check: Is it a valid move? (Not empty, Correct Player)
+                        bool validTurn = (board.currentPlayer == 1 && i >= 0 && i < 6) || 
+                                         (board.currentPlayer == 2 && i >= 7 && i < 13);
+                        
+                        if (validTurn && board.pits[i] > 0) {
+                            // Start Animation Sequence
+                            prepareAnimation(i, board.currentPlayer, board.pits);
+                            playSound("move"); // Sound at start of pickup
                         }
-                        
-                        if (board.isGameOver()) playSound("win");
-                        
                         break;
                     }
                 }
@@ -430,7 +492,51 @@ int main() {
             mouseWasDown = false;
         }
 
-        // Animation Logic Removed
+        // Animation Update Logic
+        if (isAnimating) {
+            bool allFinished = true;
+            
+            for (auto &anim : activeAnimations) {
+                if (!anim.active) continue;
+
+                if (anim.delay > 0.0f) {
+                    anim.delay -= deltaTime;
+                    allFinished = false;
+                    continue;
+                }
+
+                anim.progress += anim.speed * deltaTime;
+
+                // Check if landed
+                if (anim.progress >= 1.0f) {
+                    anim.progress = 1.0f;
+                    anim.active = false;
+                    
+                    // Add to visual destination pit
+                    if (!anim.landed) {
+                        visualPits[anim.targetPitIndex]++;
+                        anim.landed = true;
+                    }
+                } else {
+                    allFinished = false;
+                }
+            }
+
+            // If all animations are done, perform the REAL logic to handle captures/turns
+            if (allFinished) {
+                isAnimating = false;
+                
+                // Execute actual game logic
+                board.makeMove(pendingMoveSource); 
+                
+                // Check win condition
+                if (board.isGameOver()) playSound("win");
+
+                // Re-sync visual board perfectly to handle captures/steals
+                // (Captures happen instantly after sowing finishes)
+                for(int i=0; i<14; i++) visualPits[i] = board.pits[i];
+            }
+        }
 
         // Dark Gray background
         glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
@@ -478,28 +584,49 @@ int main() {
         }
 
         // 3. Draw Seeds (Scattered Spheres)
+        // 3a. Draw Static Seeds (Based on visualPits)
         for (int i = 0; i < 14; ++i) {
             glm::vec3 pos = getPitPosition(i, seedXOffset, seedGap, seedHeightOffset, seedRowOffset);
-
             ourShader.setVec3("objectColor", seedColor);
             
-            // Random scatter seed based on index
-            for (int s = 0; s < board.pits[i]; ++s) {
+            // Use visualPits instead of board.pits
+            for (int s = 0; s < visualPits[i]; ++s) {
                 model = glm::mat4(1.0f);
                 
                 // Deterministic pseudo-random placement
-                float rAngle = (s * 137.5f); // Golden angle
-                float rDist = 0.22f * std::sqrt((float)s); // Further lowered for tighter clustering
+                float rAngle = (s * 137.5f);
+                float rDist = 0.22f * std::sqrt((float)s);
                 if (rDist > 0.50f) rDist = 0.50f; 
                 
                 float xOff = rDist * std::cos(glm::radians(rAngle));
                 float zOff = rDist * std::sin(glm::radians(rAngle));
-                
-                // Improved stacking: move up slightly every 5 seeds
-                float yOff = (s / 5) * 0.15f; // Lowered for tighter vertical clustering
+                float yOff = (s / 5) * 0.15f; 
 
                 model = glm::translate(model, pos + glm::vec3(xOff, yOff, zOff));
                 model = glm::scale(model, glm::vec3(0.20f)); 
+                
+                ourShader.setMat4("model", model);
+                renderSphere();
+            }
+        }
+
+        // 3b. Draw Moving Seeds
+        if (isAnimating) {
+            ourShader.setVec3("objectColor", seedColor); // Or make them brighter?
+            for (const auto &anim : activeAnimations) {
+                if (anim.delay > 0.0f || !anim.active) continue;
+
+                // Parabolic Interpolation
+                // Linear X/Z, Arc Y
+                glm::vec3 currentPos = glm::mix(anim.startPos, anim.endPos, anim.progress);
+                
+                // Add Height: sin(0..pi) goes 0 -> 1 -> 0
+                float heightFactor = std::sin(anim.progress * 3.14159f);
+                currentPos.y += heightFactor * ARC_HEIGHT;
+
+                model = glm::mat4(1.0f);
+                model = glm::translate(model, currentPos);
+                model = glm::scale(model, glm::vec3(0.20f));
                 
                 ourShader.setMat4("model", model);
                 renderSphere();
