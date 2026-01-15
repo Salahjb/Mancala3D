@@ -40,22 +40,24 @@ float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 bool mouseWasDown = false; 
 
-// --- APPEARANCE VARIABLES ---
-// 1. Textures List
+// --- VARIABLES ---
 std::vector<unsigned int> availableTextures;
 const char* textureNames[] = { "Wood (Default)", "Marble", "Concrete/Stone" };
-int currentTextureIdx = 0; // 0 = Wood, 1 = Marble, 2 = Concrete
+int currentTextureIdx = 0; 
 
-// 2. Colors (Tints)
-glm::vec3 boardTint = glm::vec3(1.0f, 1.0f, 1.0f); // Default White = Original Texture Color
-glm::vec3 seedColor = glm::vec3(0.6f, 0.6f, 0.55f);
-glm::vec3 hoverColor = glm::vec3(1.0f, 1.0f, 0.0f); 
-glm::vec3 tableTint = glm::vec3(0.8f, 0.8f, 0.8f);
+// Colors
+glm::vec3 seedColor = glm::vec3(0.6f, 0.6f, 0.55f);     // Grey Stones
+glm::vec3 hoverColor = glm::vec3(1.0f, 1.0f, 0.0f);     // Yellow Highlight
+glm::vec3 backgroundColor = glm::vec3(0.2f, 0.2f, 0.2f); // Dark Gray BG
 
-// 3. Lighting
+// Fallback Colors (Used if texture fails to load)
+glm::vec3 woodColorFallback = glm::vec3(0.55f, 0.35f, 0.15f); // Brown
+glm::vec3 tableColorFallback = glm::vec3(0.15f, 0.15f, 0.15f); // Dark Grey
+
+// Lighting 
 glm::vec3 lightPos = glm::vec3(0.0f, 10.0f, 5.0f);
-glm::vec3 lightAmbient = glm::vec3(0.3f, 0.3f, 0.3f);
-glm::vec3 lightDiffuse = glm::vec3(0.9f, 0.9f, 0.9f);
+glm::vec3 lightAmbient = glm::vec3(0.4f, 0.4f, 0.4f); // Increased brightness
+glm::vec3 lightDiffuse = glm::vec3(0.8f, 0.8f, 0.8f);
 glm::vec3 lightSpecular = glm::vec3(1.0f, 1.0f, 1.0f);
 
 // Board Manipulation
@@ -97,7 +99,7 @@ void playSound(const char* type) {
     else if (strcmp(type, "win") == 0) ma_engine_play_sound(&audio_engine, "assets/sounds/win.wav", NULL);
 }
 
-// Texture Loader
+// Texture Loader (Returns 0 on fail)
 unsigned int loadTexture(char const * path) {
     unsigned int textureID;
     glGenTextures(1, &textureID);
@@ -120,12 +122,13 @@ unsigned int loadTexture(char const * path) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
         stbi_image_free(data);
-        std::cout << "Loaded texture: " << path << std::endl;
+        std::cout << "SUCCESS: Loaded texture " << path << std::endl;
+        return textureID; // Return valid ID
     } else {
-        std::cout << "Failed to load texture: " << path << " (Using fallback)" << std::endl;
+        std::cout << "ERROR: Failed to load texture at " << path << std::endl;
         stbi_image_free(data);
+        return 0; // Return 0 (Invalid)
     }
-    return textureID;
 }
 
 // Forward Declarations
@@ -169,7 +172,7 @@ int main() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Mancala 3D - Custom Textures", NULL, NULL);
+    GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Mancala 3D", NULL, NULL);
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     glfwSetCursorPosCallback(window, mouse_callback);
@@ -192,13 +195,12 @@ int main() {
     Model boardModel("assets/models/tinker.obj");
     setupStage();
 
-    // --- LOAD MULTIPLE TEXTURES ---
-    // Make sure these files exist in your assets folder!
-    unsigned int texWood   = loadTexture("assets/images/mancala.png"); // Using default as wood
-    unsigned int texMarble = loadTexture("assets/images/marble.png");  // Add this file
-    unsigned int texStone  = loadTexture("assets/images/concrete.png"); // Add this file
+    // --- LOAD TEXTURES SAFELY ---
+    unsigned int texWood   = loadTexture("assets/images/mancala.png"); 
+    unsigned int texMarble = loadTexture("assets/images/marble.png");  
+    unsigned int texStone  = loadTexture("assets/images/concrete.png"); 
     
-    // Store in vector for index access
+    // Store in vector
     availableTextures.push_back(texWood);
     availableTextures.push_back(texMarble);
     availableTextures.push_back(texStone);
@@ -234,26 +236,22 @@ int main() {
             ImGui::Text("Scores: P1: %d | P2: %d", board.pits[6], board.pits[13]);
             
             ImGui::Separator();
-            ImGui::Text("Board Material");
+            ImGui::Text("Appearance");
             
-            // --- TEXTURE SELECTOR ---
-            // Allows changing the base texture
-            ImGui::Combo("Texture", &currentTextureIdx, textureNames, 3);
-            
-            // --- COLOR TINT ---
-            // Allows tinting the selected texture (Red Wood, Green Marble, etc)
-            ImGui::ColorEdit3("Color Tint", (float*)&boardTint); 
+            // Texture Selector
+            ImGui::Combo("Board Texture", &currentTextureIdx, textureNames, 3);
+            ImGui::ColorEdit3("Seed Color", (float*)&seedColor);
             
             ImGui::Separator();
-            ImGui::ColorEdit3("Seed Color", (float*)&seedColor);
+            ImGui::Text("Controls");
+            ImGui::Checkbox("Wireframe", &isWireframe);
             ImGui::SliderFloat3("Board Pos", glm::value_ptr(boardTranslation), -5.0f, 5.0f);
             
+            // Lighting Controls (Simple)
             ImGui::Separator();
             if (ImGui::CollapsingHeader("Light Controls")) {
                 ImGui::SliderFloat3("Position", (float*)&lightPos, -20.0f, 20.0f);
                 ImGui::ColorEdit3("Ambient", (float*)&lightAmbient);
-                ImGui::ColorEdit3("Diffuse", (float*)&lightDiffuse);
-                ImGui::ColorEdit3("Specular", (float*)&lightSpecular);
             }
 
             if(ImGui::Button("Reset Game")) { board.reset(); for(int i=0; i<14; i++) visualPits[i]=board.pits[i]; }
@@ -289,7 +287,7 @@ int main() {
         }
 
         // RENDER
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glClearColor(backgroundColor.x, backgroundColor.y, backgroundColor.z, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glPolygonMode(GL_FRONT_AND_BACK, isWireframe ? GL_LINE : GL_FILL);
 
@@ -303,25 +301,37 @@ int main() {
         ourShader.setVec3("lightDiffuse", lightDiffuse);
         ourShader.setVec3("lightSpecular", lightSpecular);
 
-        // 1. Draw Table (Static Texture)
-        ourShader.setBool("useTexture", true);
-        ourShader.setVec3("objectColor", tableTint); 
+        // 1. Draw Table (FAIL-SAFE TEXTURE LOGIC)
         glActiveTexture(GL_TEXTURE0); 
-        glBindTexture(GL_TEXTURE_2D, tableTexture);
+        if (tableTexture != 0) {
+            // Texture Loaded -> Use Texture + White Tint
+            ourShader.setBool("useTexture", true);
+            ourShader.setVec3("objectColor", glm::vec3(1.0f)); 
+            glBindTexture(GL_TEXTURE_2D, tableTexture);
+        } else {
+            // Texture Failed -> Use Color (Dark Grey)
+            ourShader.setBool("useTexture", false);
+            ourShader.setVec3("objectColor", tableColorFallback); 
+        }
+        
         ourShader.setMat4("model", glm::mat4(1.0f));
         glBindVertexArray(planeVAO); 
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
-        // 2. Draw Board (Dynamic Texture + Tint)
-        ourShader.setBool("useTexture", true);
-        ourShader.setVec3("objectColor", boardTint); 
-        
-        glActiveTexture(GL_TEXTURE0);
-        // Bind the texture selected in the ImGui Combo box
+        // 2. Draw Board (FAIL-SAFE TEXTURE LOGIC)
         unsigned int texToBind = availableTextures[currentTextureIdx];
-        // Safety check if texture failed to load (ID 0)
-        if (texToBind == 0) texToBind = availableTextures[0]; 
-        glBindTexture(GL_TEXTURE_2D, texToBind); 
+        glActiveTexture(GL_TEXTURE0);
+
+        if (texToBind != 0) {
+            // Texture Loaded -> Use it with White Tint
+            ourShader.setBool("useTexture", true);
+            ourShader.setVec3("objectColor", glm::vec3(1.0f)); 
+            glBindTexture(GL_TEXTURE_2D, texToBind); 
+        } else {
+            // Texture Missing -> Use Brown Wood Color
+            ourShader.setBool("useTexture", false);
+            ourShader.setVec3("objectColor", woodColorFallback);
+        }
         
         glm::mat4 m = glm::translate(glm::mat4(1.0f), boardTranslation);
         m = glm::scale(m, glm::vec3(0.05f));
@@ -329,7 +339,7 @@ int main() {
         ourShader.setMat4("model", m);
         boardModel.Draw(ourShader);
 
-        // 3. Draw Seeds (NO TEXTURE)
+        // 3. Draw Seeds (NO TEXTURE - Always Color)
         ourShader.setBool("useTexture", false); 
         
         for (int i = 0; i < 14; i++) {
