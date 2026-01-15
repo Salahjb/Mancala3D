@@ -1,0 +1,56 @@
+[
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/src/Shader.cpp.o -c /home/khalil/Mancala3D/src/Shader.cpp",
+  "file": "/home/khalil/Mancala3D/src/Shader.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/src/Shader.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/src/main.cpp.o -c /home/khalil/Mancala3D/src/main.cpp",
+  "file": "/home/khalil/Mancala3D/src/main.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui.cpp.o -c /home/khalil/Mancala3D/build/_deps/imgui-src/imgui.cpp",
+  "file": "/home/khalil/Mancala3D/build/_deps/imgui-src/imgui.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_draw.cpp.o -c /home/khalil/Mancala3D/build/_deps/imgui-src/imgui_draw.cpp",
+  "file": "/home/khalil/Mancala3D/build/_deps/imgui-src/imgui_draw.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_draw.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_widgets.cpp.o -c /home/khalil/Mancala3D/build/_deps/imgui-src/imgui_widgets.cpp",
+  "file": "/home/khalil/Mancala3D/build/_deps/imgui-src/imgui_widgets.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_widgets.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_tables.cpp.o -c /home/khalil/Mancala3D/build/_deps/imgui-src/imgui_tables.cpp",
+  "file": "/home/khalil/Mancala3D/build/_deps/imgui-src/imgui_tables.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_tables.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_demo.cpp.o -c /home/khalil/Mancala3D/build/_deps/imgui-src/imgui_demo.cpp",
+  "file": "/home/khalil/Mancala3D/build/_deps/imgui-src/imgui_demo.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_demo.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_glfw.cpp.o -c /home/khalil/Mancala3D/build/_deps/imgui-src/backends/imgui_impl_glfw.cpp",
+  "file": "/home/khalil/Mancala3D/build/_deps/imgui-src/backends/imgui_impl_glfw.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_glfw.cpp.o"
+},
+{
+  "directory": "/home/khalil/Mancala3D/build",
+  "command": "/usr/bin/c++ -I/home/khalil/Mancala3D/build/_deps/imgui-src -I/home/khalil/Mancala3D/build/_deps/imgui-src/backends -I/home/khalil/Mancala3D/include -std=gnu++17 -o CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_opengl3.cpp.o -c /home/khalil/Mancala3D/build/_deps/imgui-src/backends/imgui_impl_opengl3.cpp",
+  "file": "/home/khalil/Mancala3D/build/_deps/imgui-src/backends/imgui_impl_opengl3.cpp",
+  "output": "/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_opengl3.cpp.o"
+}
+]

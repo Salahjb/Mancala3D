@@ -1,0 +1,3 @@
+/home/khalil/Mancala3D/build/CMakeFiles/Mancala3D.dir
+/home/khalil/Mancala3D/build/CMakeFiles/edit_cache.dir
+/home/khalil/Mancala3D/build/CMakeFiles/rebuild_cache.dir

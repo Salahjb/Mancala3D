@@ -37,7 +37,6 @@ void playSound(const char* type) {
 }
 
 // Forward Declarations
-// FIX: Changed signature to accept std::vector<int> to match board.pits
 void prepareAnimation(int pitIndex, int currentPlayer, const std::vector<int>& currentBoard);
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
@@ -271,7 +270,6 @@ const float ARC_HEIGHT = 2.5f; // How high the seeds jump
 const float STAGGER_DELAY = 0.1f; 
 
 // Helper to simulate the path logic for animation
-// FIX: Using const std::vector<int>& to accept the board state
 void prepareAnimation(int pitIndex, int currentPlayer, const std::vector<int>& currentBoard) {
     activeAnimations.clear();
     
@@ -295,7 +293,6 @@ void prepareAnimation(int pitIndex, int currentPlayer, const std::vector<int>& c
         if (currentPlayer == 2 && currentPit == 6) continue;
 
         // Calculate Target Position
-        // We add a little random jitter to endPos so they don't land in perfect center
         glm::vec3 endPos = getPitPosition(currentPit, seedXOffset, seedGap, seedHeightOffset, seedRowOffset);
         float jitterX = ((rand() % 100) / 100.0f - 0.5f) * 0.4f;
         float jitterZ = ((rand() % 100) / 100.0f - 0.5f) * 0.4f;
@@ -392,6 +389,27 @@ int main() {
 
         processInput(window);
 
+        // --- NEW: Calculate Mouse Ray Per Frame for Hover Logic ---
+        double xpos, ypos;
+        glfwGetCursorPos(window, &xpos, &ypos);
+        
+        float x = (2.0f * xpos) / window_w - 1.0f;
+        float y = 1.0f - (2.0f * ypos) / window_h;
+        
+        glm::vec4 ray_clip = glm::vec4(x, y, -1.0f, 1.0f);
+        
+        // Define Projection AND View matrices here
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)window_w / (float)window_h, 0.1f, 100.0f);
+        glm::mat4 view = camera.GetViewMatrix(); // <--- THIS WAS MISSING
+        
+        glm::vec4 ray_eye = glm::inverse(projection) * ray_clip;
+        ray_eye = glm::vec4(ray_eye.x, ray_eye.y, -1.0f, 0.0f);
+        
+        // Use the 'view' variable we just defined
+        glm::vec3 ray_wor = glm::vec3(glm::inverse(view) * ray_eye);
+        ray_wor = glm::normalize(ray_wor);
+        // ----------------------------------------------------------
+
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
@@ -449,24 +467,11 @@ int main() {
             ImGui::End();
         }
 
-        // Mouse Picking Logic
+        // Mouse Picking Logic (Click Event)
         if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
             // Don't process clicks if interacting with ImGui
             if (!ImGui::GetIO().WantCaptureMouse && !mouseWasDown) {
-                double xpos, ypos;
-                glfwGetCursorPos(window, &xpos, &ypos);
-                
-                // Use actual window dimensions for normalization
-                float x = (2.0f * xpos) / window_w - 1.0f;
-                float y = 1.0f - (2.0f * ypos) / window_h;
-                
-                glm::vec4 ray_clip = glm::vec4(x, y, -1.0f, 1.0f);
-                glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)window_w / (float)window_h, 0.1f, 100.0f);
-                glm::vec4 ray_eye = glm::inverse(projection) * ray_clip;
-                ray_eye = glm::vec4(ray_eye.x, ray_eye.y, -1.0f, 0.0f);
-                glm::vec3 ray_wor = glm::vec3(glm::inverse(camera.GetViewMatrix()) * ray_eye);
-                ray_wor = glm::normalize(ray_wor);
-
+                // Ray calculated above is reused here
                 for (int i = 0; i < 14; ++i) {
                     glm::vec3 pitPos = getPitPosition(i, seedXOffset, seedGap, seedHeightOffset, seedRowOffset);
                     if (i == 6 || i == 13) continue; 
@@ -547,9 +552,6 @@ int main() {
         ourShader.setVec3("lightPos",    lightPos);
         ourShader.setVec3("viewPos",     camera.Position);
         
-        // Dynamic Projection
-        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)window_w / (float)window_h, 0.1f, 100.0f);
-        glm::mat4 view = camera.GetViewMatrix();
         ourShader.setMat4("projection", projection);
         ourShader.setMat4("view", view);
 
@@ -587,7 +589,24 @@ int main() {
         // 3a. Draw Static Seeds (Based on visualPits)
         for (int i = 0; i < 14; ++i) {
             glm::vec3 pos = getPitPosition(i, seedXOffset, seedGap, seedHeightOffset, seedRowOffset);
-            ourShader.setVec3("objectColor", seedColor);
+            
+            // --- NEW: Hover Logic Visual Feedback ---
+            float t;
+            bool isHovered = false;
+            if (!isAnimating && i != 6 && i != 13) {
+                 isHovered = raySphereIntersect(camera.Position, ray_wor, pos, 0.8f, t);
+            }
+
+            if (isHovered && board.pits[i] > 0) {
+                 // Check if it's the valid player's turn to pick
+                 if ((board.currentPlayer == 1 && i < 6) || (board.currentPlayer == 2 && i > 6))
+                    ourShader.setVec3("objectColor", glm::vec3(1.0f, 1.0f, 0.0f)); // Highlight Yellow
+                 else 
+                    ourShader.setVec3("objectColor", seedColor); // No highlight if wrong player
+            } else {
+                 ourShader.setVec3("objectColor", seedColor);
+            }
+            // ----------------------------------------
             
             // Use visualPits instead of board.pits
             for (int s = 0; s < visualPits[i]; ++s) {

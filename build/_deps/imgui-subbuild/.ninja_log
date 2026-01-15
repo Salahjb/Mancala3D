@@ -1,0 +1,21 @@
+# ninja log v7
+1	16	1768503130753112569	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-mkdir	40787f0e4b0da77e
+1	16	1768503130753112569	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-mkdir	40787f0e4b0da77e
+16	38718	1768503169454754563	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-download	fd736099841d8874
+16	38718	1768503169454754563	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-download	fd736099841d8874
+38719	38736	1768503169455754507	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-update	5a86330b81f59251
+38719	38736	1768503169455754507	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-update	5a86330b81f59251
+38736	38756	1768503169492752439	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-patch	d5e10a23b81a2550
+38736	38756	1768503169492752439	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-patch	d5e10a23b81a2550
+38757	38777	1768503169512751322	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-configure	f8a75714e128052d
+38757	38777	1768503169512751322	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-configure	f8a75714e128052d
+38777	38798	1768503169533750148	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-build	22beb980636accd8
+38777	38798	1768503169533750148	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-build	22beb980636accd8
+38798	38819	1768503169554748975	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-install	2b4c94269a7bcf99
+38798	38819	1768503169554748975	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-install	2b4c94269a7bcf99
+38819	38839	1768503169575747801	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-test	94f40d56c026251
+38819	38839	1768503169575747801	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-test	94f40d56c026251
+38840	38870	1768503169605746125	CMakeFiles/imgui-populate-complete	38e4ce493b60cfa
+38840	38870	1768503169605746125	imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-done	38e4ce493b60cfa
+38840	38870	1768503169605746125	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/CMakeFiles/imgui-populate-complete	38e4ce493b60cfa
+38840	38870	1768503169605746125	/home/khalil/Mancala3D/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/imgui-populate-done	38e4ce493b60cfa
