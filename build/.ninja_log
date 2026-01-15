@@ -1,13 +1,15 @@
 # ninja log v7
-2	241	1768503169794989428	CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_glfw.cpp.o	50cea1857c82d476
-242	434	1768503170034532524	CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_opengl3.cpp.o	fb32ec06359ede48
-1	1423	1768503169792735675	CMakeFiles/Mancala3D.dir/src/Shader.cpp.o	a41ea60db04ccab1
-2	1501	1768503169794838766	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_demo.cpp.o	2c33c6067b7e45e7
-2	1814	1768503169794688028	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_tables.cpp.o	91e70a90047bfa71
-1	2292	1768503169794356456	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_draw.cpp.o	e741cf1e86fe7d90
-1	2640	1768503169794531454	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_widgets.cpp.o	94aed6f56b195e7f
-1	2958	1768503169794224849	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui.cpp.o	5c275cbe6b154c3d
-1	5480	1768503169794046336	CMakeFiles/Mancala3D.dir/src/main.cpp.o	cc1435e570281396
-5481	5618	1768503175273433218	Mancala3D	2847285fa3d544a
-2	5217	1768503866387301204	CMakeFiles/Mancala3D.dir/src/main.cpp.o	cc1435e570281396
-5217	5357	1768503871602376408	Mancala3D	2847285fa3d544a
+12	317	1768507987038064765	CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_glfw.cpp.o	50cea1857c82d476
+318	557	1768507987344585654	CMakeFiles/Mancala3D.dir/_deps/imgui-src/backends/imgui_impl_opengl3.cpp.o	fb32ec06359ede48
+1	2201	1768507987027064687	CMakeFiles/Mancala3D.dir/src/Shader.cpp.o	a41ea60db04ccab1
+9	2390	1768507987036265091	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_demo.cpp.o	2c33c6067b7e45e7
+9	2918	1768507987035064743	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_tables.cpp.o	91e70a90047bfa71
+4	3682	1768507987030064708	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_draw.cpp.o	e741cf1e86fe7d90
+4	3896	1768507987031306993	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui_widgets.cpp.o	94aed6f56b195e7f
+3	4640	1768507987029064701	CMakeFiles/Mancala3D.dir/_deps/imgui-src/imgui.cpp.o	5c275cbe6b154c3d
+2	10285	1768507987028064694	CMakeFiles/Mancala3D.dir/src/main.cpp.o	cc1435e570281396
+10285	10528	1768507997311137226	Mancala3D	2847285fa3d544a
+3	5938	1768511959413134484	CMakeFiles/Mancala3D.dir/src/main.cpp.o	cc1435e570281396
+5938	6093	1768511965348186803	Mancala3D	2847285fa3d544a
+3	6084	1768512122665528999	CMakeFiles/Mancala3D.dir/src/main.cpp.o	cc1435e570281396
+6084	6232	1768512128746579337	Mancala3D	2847285fa3d544a
